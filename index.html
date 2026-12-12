@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f8f4eb">
+<title>悉尼餐桌 · 用餐照片</title>
+<meta name="description" content="按拍摄月份浏览悉尼的用餐照片，放大查看菜品、拍摄时间和地图位置。">
+<link rel="stylesheet" href="./board.css">
+<script src="./board.js" defer></script>
+</head>
+<body>
+<a class="skip-link" href="#archive">跳至照片</a>
+<header class="mast shell">
+  <a href="#top" class="wordmark" aria-label="悉尼餐桌，回到开头"><span class="seal" aria-hidden="true">食</span><span>餐桌相册</span></a>
+  <nav aria-label="主导航"><a href="#archive">按月浏览 <span aria-hidden="true">↓</span></a><a href="#search" id="search-link" class="find-link" aria-label="搜索照片"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6"/><path d="m15 15 5 5"/></svg></a></nav>
+</header>
+<main id="top">
+  <section class="cover shell" aria-labelledby="cover-title">
+    <div class="cover-type">
+      <p id="date-range" class="period"></p>
+      <h1 id="cover-title">悉尼<span>餐桌</span></h1>
+      <p id="collection-count" class="collection-count" aria-live="polite">正在载入照片…</p>
+      <a class="start" href="#archive">浏览照片 <span aria-hidden="true">↓</span></a>
+    </div>
+    <div class="cover-visual" id="cover-visual"></div>
+  </section>
+  <div class="archive shell" id="archive">
+    <div class="archive-head">
+      <h2>按月看餐桌</h2>
+      <div class="search-box">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6"/><path d="m15 15 5 5"/></svg>
+        <input type="search" id="search" aria-label="搜索照片、餐厅或拍摄地点" placeholder="搜索菜品、店名或街区" autocomplete="off">
+      </div>
+    </div>
+    <div class="venue-tools"><label for="venue-filter">餐厅核实情况</label><select id="venue-filter"><option value="">全部照片</option><option value="confirmed">店名已核实</option><option value="probable">较可能的餐厅</option><option value="site_only">已定位场地，档口待核实</option><option value="candidate">候选餐厅</option><option value="unverified">店名待核实</option><option value="not_applicable">未指向具体餐厅</option></select></div>
+    <nav class="months" id="month-nav" aria-label="月份索引"></nav>
+    <p id="status" class="status" role="status" hidden></p>
+    <div id="groups"></div>
+    <noscript><p>请启用 JavaScript 以浏览和搜索相册。</p></noscript>
+  </div>
+</main>
+<footer class="footer shell"><span>悉尼餐桌 · <a href="./sources.html">地图数据来源</a></span><a href="#top">回到顶部 ↑</a></footer>
+<dialog id="viewer" aria-labelledby="viewer-title">
+  <div class="viewer-frame">
+    <header class="viewer-top"><p id="viewer-count"></p><button id="close" aria-label="关闭大图" autofocus>关闭 <span aria-hidden="true">×</span></button></header>
+    <div class="viewer-main">
+      <div class="viewer-photo"><img id="large-img" alt=""><div class="viewer-mark" id="viewer-mark"></div></div>
+      <div class="viewer-info">
+        <p class="period" id="viewer-date"></p><h2 id="viewer-title"></h2><p id="viewer-file"></p>
+        <dl id="viewer-meta"></dl><p id="viewer-evidence"></p>
+        <a id="map" target="_blank" rel="noopener noreferrer">Google 地图查看拍摄位置 <span aria-hidden="true">↗</span></a>
+        <button id="save-photo" type="button">保存带标注照片</button><span id="save-status" role="status"></span>
+      </div>
+    </div>
+    <div class="viewer-controls"><button id="previous" aria-label="上一张照片">← 上一张</button><button id="next" aria-label="下一张照片">下一张 →</button></div>
+  </div>
+</dialog>
+</body>
+</html>
