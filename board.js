@@ -3,11 +3,21 @@
 const byId = id => document.getElementById(id);
 const cover = byId('cover-visual');
 const groups = byId('groups');
-const monthNav = byId('month-nav');
+const groupNav = byId('group-nav');
+const groupBy = byId('group-by');
 const box = byId('search');
 const viewer = byId('viewer');
 const status = byId('status');
 const monthNames = ['一月','二月','三月','四月','五月','六月','七月','八月','九月','十月','十一月','十二月'];
+const cuisines = {
+  chinese: '中餐',
+  western: '西餐',
+  southeast: '东南亚餐',
+  japanese: '日料',
+  korean: '韩餐',
+  mexican: '墨西哥餐',
+  unknown: '菜系待确认'
+};
 let all = [], visible = [], activeIndex = 0, previousFocus = null, observer = null;
 const byPhoto = new Map();
 const clean = value => value == null ? '' : String(value).trim();
@@ -91,61 +101,71 @@ function card(item) {
   return figure;
 }
 function searchText(item) {
-  return [item.filename,item.taken,calendarDate(item.taken),item.note,item.locality,'悉尼',item.venue,item.venueAddress,venueText(item),item.brand,item.brand_detail,item.venueEvidence,item.id]
+  return [item.filename,item.taken,calendarDate(item.taken),cuisines[item.cuisine],item.note,item.locality,'悉尼',item.venue,item.venueAddress,venueText(item),item.brand,item.brand_detail,item.venueEvidence,item.id]
     .map(clean).join(' ').normalize('NFKC').toLocaleLowerCase();
 }
-function markMonth(key) {
-  for (const a of monthNav.children) {
+function markGroup(key) {
+  for (const a of groupNav.children) {
     if (a.dataset.key===key) a.setAttribute('aria-current','location'); else a.removeAttribute('aria-current');
   }
 }
-function followMonths() {
+function followGroups() {
   if (observer) observer.disconnect();
   if (!('IntersectionObserver' in window)) return;
   observer=new IntersectionObserver(entries=>{
     const inView=entries.filter(e=>e.isIntersecting).sort((a,b)=>a.boundingClientRect.top-b.boundingClientRect.top);
-    if(inView.length) markMonth(inView[0].target.dataset.key);
+    if(inView.length) markGroup(inView[0].target.dataset.key);
   },{rootMargin:'-52px 0px -60% 0px',threshold:0});
   for (const section of groups.children) observer.observe(section);
 }
 function render(query='') {
   const words=query.trim().normalize('NFKC').toLocaleLowerCase().split(/\s+/).filter(Boolean);
   const selectedStatus=byId('venue-filter').value;
-  visible=all.filter(p=>(!selectedStatus||p.venueStatus===selectedStatus)&&words.every(word=>p._search.includes(word)));
-  const sets=new Map();
-  for (const item of visible) {
-    const key=monthKey(item);
+  const byCuisine=groupBy.value==='cuisine';
+  const matches=all.filter(p=>(!selectedStatus||p.venueStatus===selectedStatus)&&words.every(word=>p._search.includes(word)));
+  const sets=byCuisine ? new Map(Object.keys(cuisines).map(key=>[key,[]])) : new Map();
+  for (const item of matches) {
+    const key=byCuisine ? item.cuisine : monthKey(item);
     if(!sets.has(key)) sets.set(key,[]);
     sets.get(key).push(item);
   }
+  visible=Array.from(sets.values()).flat();
+  byId('archive-title').textContent=byCuisine?'按菜系看餐桌':'按月看餐桌';
+  groupNav.setAttribute('aria-label',byCuisine?'菜系索引':'月份索引');
   const bins=document.createDocumentFragment(), anchors=document.createDocumentFragment();
   for (const [key,items] of sets) {
+    if(!items.length)continue;
     const [year,month]=key.split('-');
-    const anchor=el('a','',Number(month)+'月');
-    anchor.href='#month-'+key;
+    const title=byCuisine?cuisines[key]:monthNames[Number(month)-1];
+    const sectionId=groupBy.value+'-'+key;
+    const anchor=el('a','',byCuisine?title:Number(month)+'月');
+    if(byCuisine)anchor.append(el('span','nav-count',String(items.length)));
+    anchor.href='#'+sectionId;
     anchor.dataset.key=key;
-    anchor.setAttribute('aria-label',year+'年'+Number(month)+'月，'+items.length+' 张');
+    anchor.setAttribute('aria-label',(byCuisine?title:year+'年'+title)+'，'+items.length+' 张');
     anchors.append(anchor);
     const section=el('section','month');
-    section.id='month-'+key;
+    section.id=sectionId;
     section.dataset.key=key;
     section.setAttribute('aria-labelledby','label-'+key);
     const heading=el('div','month-head');
-    const h3=el('h3','',monthNames[Number(month)-1] || key);
+    const h3=el('h3','',title);
     h3.id='label-'+key;
-    heading.append(h3,el('span','month-year',year),el('span','month-count',items.length+' 张'));
+    heading.append(h3);
+    if(!byCuisine)heading.append(el('span','month-year',year));
+    heading.append(el('span','month-count',items.length+' 张'));
     const grid=el('div','grid');
     for (const item of items) grid.append(card(item));
     section.append(heading,grid);
     bins.append(section);
   }
-  monthNav.replaceChildren(anchors);
+  groupNav.replaceChildren(anchors);
   groups.replaceChildren(bins);
-  monthNav.hidden=!sets.size;
-  markMonth(sets.keys().next().value);
+  groupNav.hidden=!visible.length;
+  markGroup(groupNav.firstElementChild?.dataset.key);
   status.hidden=!words.length&&!selectedStatus;
   status.textContent=visible.length?'找到 '+visible.length+' 张照片':'没有符合条件的照片。试试其他筛选条件。';
-  followMonths();
+  followGroups();
 }
 function addMeta(list,name,value) {
   if (!clean(value)) return;
@@ -170,6 +190,7 @@ function changePhoto(index) {
   byId('viewer-file').textContent=item.filename;
   const list=byId('viewer-meta');
   list.replaceChildren();
+  addMeta(list,'菜系',cuisines[item.cuisine]);
   addMeta(list,'拍摄地点',locationText(item));
   addMeta(list,'餐厅',venueText(item).replace(/^餐厅 · /,''));
   if(item.venueAddress)addMeta(list,item.venueStatus==='confirmed'?'餐厅地址':'参考店址',item.venueAddress);
@@ -273,18 +294,32 @@ viewer.addEventListener('keydown',e=>{
 let timer=0;
 box.addEventListener('input',()=>{clearTimeout(timer);timer=setTimeout(()=>render(box.value),110);});
 byId('venue-filter').addEventListener('change',()=>render(box.value));
+groupBy.addEventListener('change',()=>{
+  history.replaceState(null,'','#archive');
+  render(box.value);
+});
 byId('search-link').addEventListener('click',e=>{e.preventDefault();byId('archive').scrollIntoView();box.focus({preventScroll:true});});
-monthNav.addEventListener('click',e=>{const a=e.target.closest('a');if(a)markMonth(a.dataset.key);});
+groupNav.addEventListener('click',e=>{const a=e.target.closest('a');if(a)markGroup(a.dataset.key);});
+function openLinkedGroup() {
+  const hash=location.hash.slice(1);
+  const match=/^(month|cuisine)-/.exec(hash);
+  if(!match)return;
+  if(groupBy.value!==match[1]) {
+    groupBy.value=match[1];
+    render(box.value);
+  }
+  requestAnimationFrame(()=>byId(hash)?.scrollIntoView({behavior:'instant'}));
+}
+window.addEventListener('hashchange',openLinkedGroup);
 async function load() {
   try {
-    const response=await fetch('./photos.json');
+    const response=await fetch('./photos.json?v=cuisine1');
     if(!response.ok)throw new Error('collection unavailable');
     all=await response.json();
     if (!Array.isArray(all)||!all.length)throw new Error('empty collection');
     for(const item of all){item._search=searchText(item);byPhoto.set(item.id,item);}
     buildCover();render(box.value);
-    const initial=location.hash.slice(1);
-    if(initial.startsWith('month-'))requestAnimationFrame(()=>byId(initial)?.scrollIntoView());
+    openLinkedGroup();
   } catch {
     byId('collection-count').textContent='照片暂时无法载入';
     status.hidden=false;

@@ -5,15 +5,15 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f8f4eb">
 <title>悉尼餐桌 · 用餐照片</title>
-<meta name="description" content="按拍摄月份浏览悉尼的用餐照片，放大查看菜品、拍摄时间和地图位置。">
-<link rel="stylesheet" href="./board.css">
-<script src="./board.js" defer></script>
+<meta name="description" content="按中餐、西餐、东南亚餐等菜系浏览悉尼的用餐照片，查看餐厅名称和拍摄地点。">
+<link rel="stylesheet" href="./board.css?v=cuisine1">
+<script src="./board.js?v=cuisine1" defer></script>
 </head>
 <body>
 <a class="skip-link" href="#archive">跳至照片</a>
 <header class="mast shell">
   <a href="#top" class="wordmark" aria-label="悉尼餐桌，回到开头"><span class="seal" aria-hidden="true">食</span><span>餐桌相册</span></a>
-  <nav aria-label="主导航"><a href="#archive">按月浏览 <span aria-hidden="true">↓</span></a><a href="#search" id="search-link" class="find-link" aria-label="搜索照片"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6"/><path d="m15 15 5 5"/></svg></a></nav>
+  <nav aria-label="主导航"><a href="#archive">浏览相册 <span aria-hidden="true">↓</span></a><a href="#search" id="search-link" class="find-link" aria-label="搜索照片"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6"/><path d="m15 15 5 5"/></svg></a></nav>
 </header>
 <main id="top">
   <section class="cover shell" aria-labelledby="cover-title">
@@ -27,14 +27,17 @@
   </section>
   <div class="archive shell" id="archive">
     <div class="archive-head">
-      <h2>按月看餐桌</h2>
+      <h2 id="archive-title">按菜系看餐桌</h2>
       <div class="search-box">
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6"/><path d="m15 15 5 5"/></svg>
         <input type="search" id="search" aria-label="搜索照片、餐厅或拍摄地点" placeholder="搜索菜品、店名或街区" autocomplete="off">
       </div>
     </div>
-    <div class="venue-tools"><label for="venue-filter">餐厅核实情况</label><select id="venue-filter"><option value="">全部照片</option><option value="confirmed">店名已核实</option><option value="probable">较可能的餐厅</option><option value="site_only">已定位场地，档口待核实</option><option value="candidate">候选餐厅</option><option value="unverified">店名待核实</option><option value="not_applicable">未指向具体餐厅</option></select></div>
-    <nav class="months" id="month-nav" aria-label="月份索引"></nav>
+    <div class="venue-tools">
+      <label>浏览方式 <select id="group-by"><option value="cuisine">按菜系</option><option value="month">按月份</option></select></label>
+      <label>餐厅核实情况 <select id="venue-filter"><option value="">全部照片</option><option value="confirmed">店名已核实</option><option value="probable">较可能的餐厅</option><option value="site_only">已定位场地，档口待核实</option><option value="candidate">候选餐厅</option><option value="unverified">店名待核实</option><option value="not_applicable">未指向具体餐厅</option></select></label>
+    </div>
+    <nav class="months" id="group-nav" aria-label="菜系索引"></nav>
     <p id="status" class="status" role="status" hidden></p>
     <div id="groups"></div>
     <noscript><p>请启用 JavaScript 以浏览和搜索相册。</p></noscript>

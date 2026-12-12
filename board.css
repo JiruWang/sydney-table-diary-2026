@@ -52,3 +52,8 @@ dialog{max-width:96vw;max-height:94dvh}.viewer-frame{padding:10px}.viewer-top{pa
 .hero-small-stamp{padding:24px 8px 7px;text-align:left;gap:2px}.hero-small-stamp .stamp-city{font-size:15px}.hero-small-stamp .stamp-venue{font-size:10px}
 .venue-tools{display:flex;gap:.65rem;align-items:center;flex-wrap:wrap;padding:.4rem 0 1rem;font-size:.9rem;color:var(--muted)}.venue-tools select{max-width:100%;border:1px solid var(--hair);border-radius:5px;padding:.47rem 1rem;background:#fffaf1;color:var(--ink);font:inherit}#save-photo{display:block;border:1px solid var(--hair);background:transparent;color:var(--ink);border-radius:4px;margin-top:12px;padding:7px 12px;cursor:pointer}#save-status{font-size:12px;color:var(--muted)}#save-photo:disabled{opacity:.6;cursor:wait}
 .nearby{padding-top:.7rem}.nearby summary{cursor:pointer;font-weight:600}.nearby ul{margin:.4rem 0;padding-left:1.25rem}.nearby a{text-decoration:underline;text-underline-offset:3px}
+.venue-tools{column-gap:1.4rem}.venue-tools label{display:inline-flex;gap:.55rem;align-items:center}
+.nav-count{margin-left:.4em;font-variant-numeric:tabular-nums;font-size:.88em}
+.months a:has(.nav-count){border-color:var(--hair)}
+.months a[aria-current]:has(.nav-count){border-color:var(--chili)}
+section[id^="cuisine-"]{content-visibility:visible}
